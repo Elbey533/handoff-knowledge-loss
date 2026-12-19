@@ -1,0 +1,49 @@
+# Pilot: checks the pipeline, measures the cost per call and calibrates the message budget.
+# Pilot tasks are never used in the full experiment.
+run_name: pilot
+message_budget: 160        # used by experiments without their own budget list
+ledger_budget: 256
+decoding: {temperature: 0.7, top_p: 0.9}
+
+models:
+  qwen:
+    family: Qwen
+    id: Qwen/Qwen2.5-7B-Instruct
+    revision: a09a35458c702b33eeacc393d103063234e8bc28
+    precision: 4bit
+    batch_size: 24
+  phi:
+    family: Phi
+    id: microsoft/Phi-4-mini-instruct
+    revision: cfbefacb99257ffa30c83adab238a50856ac3083
+    precision: fp16
+    batch_size: 24
+
+compressor:
+  kind: llmlingua2
+  model_id: microsoft/llmlingua-2-bert-base-multilingual-cased-meetingbank
+  revision: 5f0c82792b7ea14c6484e015b6a072009496b7f2
+
+# The budget of the full experiment is the one whose free-form one-hop retention, averaged over
+# models, is closest to the target.  The rule only looks at the free-form baseline, so it cannot
+# favour the structured protocol.  It avoids ceiling effects (budget too large) and floor effects.
+calibration: {target_retention: 0.75, protocol: free_form}
+
+experiments:
+  - name: P1_linear
+    models: [qwen, phi]
+    tasks: {split: pilot}
+    protocols: [free_form, compression, structured, structured_full]
+    budgets: [96, 160, 224]
+    seeds: [0]
+    k_max: 3
+    final_ks: [1, 3]
+    controls: true
+  - name: P2_topology
+    models: [qwen, phi]
+    tasks: {split: pilot}
+    topologies: [hub, hierarchical]
+    protocols: [free_form]
+    seeds: [0]
+    k_max: 2
+    final_ks: [2]

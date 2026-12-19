@@ -1,0 +1,39 @@
+# Smoke test with a very small model: checks that everything runs, on a laptop or on Colab.
+# The 0.5B model is not part of the study.  Never report numbers from this run.
+run_name: smoke
+message_budget: 160
+ledger_budget: 200
+decoding: {temperature: 0.7, top_p: 0.9}
+
+models:
+  tiny:
+    family: Qwen
+    id: Qwen/Qwen2.5-0.5B-Instruct
+    revision: 7ae557604adf67be50417f59c2c2f167def9a775
+    precision: fp16          # fp32 is used automatically without a GPU
+    batch_size: 8
+
+compressor:
+  kind: llmlingua2
+  model_id: microsoft/llmlingua-2-bert-base-multilingual-cased-meetingbank
+  revision: 5f0c82792b7ea14c6484e015b6a072009496b7f2
+
+calibration: {target_retention: 0.75, protocol: free_form}
+
+experiments:
+  - name: S1_protocols
+    models: [tiny]
+    tasks: {split: pilot, n: 4}
+    protocols: [free_form, compression, structured, structured_full]
+    seeds: [0]
+    k_max: 2
+    final_ks: [1, 2]
+    controls: true
+  - name: S2_topologies
+    models: [tiny]
+    tasks: {split: pilot, n: 4}
+    topologies: [hub, hierarchical]
+    protocols: [free_form]
+    seeds: [0]
+    k_max: 2
+    final_ks: [2]

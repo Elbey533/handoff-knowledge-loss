@@ -1,0 +1,22 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+# secrets
+.env
+*.key
+# raw model output and caches; the CSV tables, figures and manifest are kept
+results/*/cache/
+results/*/traces/
+!results/fast_final/traces/
+results/smoke/
+results_bundle.zip
+# LaTeX
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.synctex.gz

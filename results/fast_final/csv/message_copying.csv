@@ -1,0 +1,14 @@
+split,protocol,model,estimate,n_obs
+heldout,compression,qwen3b,0,24
+heldout,free_form,qwen3b,0.0416667,24
+heldout,structured,qwen3b,0.833333,24
+heldout,structured_full,qwen3b,0.625,24
+heldout,structured_ledger,qwen3b,0.875,24
+heldout,structured_verify,qwen3b,0.541667,24
+main,compression,qwen3b,0,36
+main,free_form,phi4mini,0,64
+main,free_form,qwen3b,0,64
+main,structured,qwen3b,0.722222,36
+main,structured_full,qwen3b,0.611111,36
+main,structured_ledger,qwen3b,0.722222,36
+main,structured_verify,qwen3b,0.666667,36

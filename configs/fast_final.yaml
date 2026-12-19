@@ -1,0 +1,73 @@
+# Final run of the paper: all four research tasks in one free Colab T4 session.
+# A compact version of configs/full_experiment.yaml, with fewer tasks, smaller models and one
+# specification order per task.  Design decisions were fixed before the run.
+#
+#   decoding   greedy, so a run has no sampling noise; uncertainty comes from the tasks
+#   budget     160 tokens per message for every protocol, set in advance; a check with
+#              Qwen2.5-1.5B on four pilot tasks (not used here) showed no floor effect
+#   verdicts   deterministic rules only; no LLM judge and no human annotation
+run_name: fast_final
+message_budget: 160
+ledger_budget: 256
+decoding: {temperature: 0.0, top_p: 1.0}
+merge_blocks: true           # blocks of one model share GPU batches
+judge: {enabled: false}
+
+models:
+  qwen3b:                    # primary model; Qwen Research License (non-commercial research)
+    family: Qwen
+    id: Qwen/Qwen2.5-3B-Instruct
+    revision: aa8e72537993ba99e69dfaafa59ed015b17504d1
+    precision: fp16
+    batch_size: 32
+  phi4mini:                  # second model family for Tasks 1 and 2
+    family: Phi
+    id: microsoft/Phi-4-mini-instruct
+    revision: cfbefacb99257ffa30c83adab238a50856ac3083
+    precision: fp16
+    batch_size: 32
+
+compressor:
+  kind: llmlingua2
+  model_id: microsoft/llmlingua-2-bert-base-multilingual-cased-meetingbank
+  revision: 5f0c82792b7ea14c6484e015b6a072009496b7f2
+
+experiments:
+  - name: F1_loss            # Tasks 1, 2, 4: which information is lost, where, and how fast
+    models: [qwen3b, phi4mini]
+    tasks: {split: main, n: 16}
+    protocols: [free_form]
+    seeds: [0]
+    k_max: 5
+    final_ks: [1, 2, 3, 4, 5]
+    controls: true
+  - name: F2_length          # Task 2: long specifications (the short ones are in F1)
+    models: [qwen3b, phi4mini]
+    tasks: {split: main, n: 16}
+    protocols: [free_form]
+    spec_length: long
+    seeds: [0]
+    k_max: 3
+    final_ks: [3]
+  - name: F3_protocols       # Task 3: protocols and ablation (free_form is taken from F1)
+    models: [qwen3b]
+    tasks: {split: main, n: 12}
+    protocols: [compression, structured, structured_ledger, structured_verify, structured_full]
+    seeds: [0]
+    k_max: 4
+    final_ks: [2, 4]
+  - name: F4_heldout         # Task 3: the same protocols on unseen scenarios
+    models: [qwen3b]
+    tasks: {split: heldout, n: 8}
+    protocols: [free_form, compression, structured, structured_ledger, structured_verify, structured_full]
+    seeds: [0]
+    k_max: 4
+    final_ks: [4]
+  - name: F5_topologies      # Task 4: linear is taken from F1
+    models: [qwen3b]
+    tasks: {split: main, n: 12}
+    topologies: [hub, hierarchical]
+    protocols: [free_form]
+    seeds: [0]
+    k_max: 4
+    final_ks: [2, 4]

@@ -1,0 +1,211 @@
+{
+ "sessions": [
+  {
+   "model": "qwen3b",
+   "backend": "hf:Qwen/Qwen2.5-3B-Instruct@aa8e72537993:fp16",
+   "status": "finished",
+   "blocks": {
+    "all blocks": {
+     "new_calls": 1359,
+     "new_tokens": 94976,
+     "generation_seconds": 733.7
+    }
+   },
+   "started": "2026-12-19T20:51:55",
+   "minutes": 13.9,
+   "environment": {
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.27.1",
+    "accelerate": "1.16.0",
+    "openai": "2.54.0",
+    "gpu": "Tesla T4",
+    "git_commit": null
+   }
+  },
+  {
+   "model": "phi4mini",
+   "backend": "hf:microsoft/Phi-4-mini-instruct@cfbefacb9925:fp16",
+   "status": "finished",
+   "blocks": {
+    "all blocks": {
+     "new_calls": 256,
+     "new_tokens": 25136,
+     "generation_seconds": 186.7
+    }
+   },
+   "started": "2026-12-19T21:05:47",
+   "minutes": 7.4,
+   "environment": {
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.27.1",
+    "accelerate": "1.16.0",
+    "openai": "2.54.0",
+    "gpu": "Tesla T4",
+    "git_commit": null
+   }
+  }
+ ],
+ "config": {
+  "run_name": "fast_final",
+  "message_budget": 160,
+  "ledger_budget": 256,
+  "decoding": {
+   "temperature": 0.0,
+   "top_p": 1.0
+  },
+  "merge_blocks": true,
+  "judge": {
+   "enabled": false
+  },
+  "models": {
+   "qwen3b": {
+    "family": "Qwen",
+    "id": "Qwen/Qwen2.5-3B-Instruct",
+    "revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "precision": "fp16",
+    "batch_size": 32
+   },
+   "phi4mini": {
+    "family": "Phi",
+    "id": "microsoft/Phi-4-mini-instruct",
+    "revision": "cfbefacb99257ffa30c83adab238a50856ac3083",
+    "precision": "fp16",
+    "batch_size": 32
+   }
+  },
+  "compressor": {
+   "kind": "llmlingua2",
+   "model_id": "microsoft/llmlingua-2-bert-base-multilingual-cased-meetingbank",
+   "revision": "5f0c82792b7ea14c6484e015b6a072009496b7f2"
+  },
+  "experiments": [
+   {
+    "name": "F1_loss",
+    "models": [
+     "qwen3b",
+     "phi4mini"
+    ],
+    "tasks": {
+     "split": "main",
+     "n": 16
+    },
+    "protocols": [
+     "free_form"
+    ],
+    "seeds": [
+     0
+    ],
+    "k_max": 5,
+    "final_ks": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "controls": true
+   },
+   {
+    "name": "F2_length",
+    "models": [
+     "qwen3b",
+     "phi4mini"
+    ],
+    "tasks": {
+     "split": "main",
+     "n": 16
+    },
+    "protocols": [
+     "free_form"
+    ],
+    "spec_length": "long",
+    "seeds": [
+     0
+    ],
+    "k_max": 3,
+    "final_ks": [
+     3
+    ]
+   },
+   {
+    "name": "F3_protocols",
+    "models": [
+     "qwen3b"
+    ],
+    "tasks": {
+     "split": "main",
+     "n": 12
+    },
+    "protocols": [
+     "compression",
+     "structured",
+     "structured_ledger",
+     "structured_verify",
+     "structured_full"
+    ],
+    "seeds": [
+     0
+    ],
+    "k_max": 4,
+    "final_ks": [
+     2,
+     4
+    ]
+   },
+   {
+    "name": "F4_heldout",
+    "models": [
+     "qwen3b"
+    ],
+    "tasks": {
+     "split": "heldout",
+     "n": 8
+    },
+    "protocols": [
+     "free_form",
+     "compression",
+     "structured",
+     "structured_ledger",
+     "structured_verify",
+     "structured_full"
+    ],
+    "seeds": [
+     0
+    ],
+    "k_max": 4,
+    "final_ks": [
+     4
+    ]
+   },
+   {
+    "name": "F5_topologies",
+    "models": [
+     "qwen3b"
+    ],
+    "tasks": {
+     "split": "main",
+     "n": 12
+    },
+    "topologies": [
+     "hub",
+     "hierarchical"
+    ],
+    "protocols": [
+     "free_form"
+    ],
+    "seeds": [
+     0
+    ],
+    "k_max": 4,
+    "final_ks": [
+     2,
+     4
+    ]
+   }
+  ]
+ }
+}

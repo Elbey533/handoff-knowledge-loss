@@ -1,0 +1,104 @@
+# Full experiment.  Run the blocks one after another (--only E1) and resume at any time.
+run_name: full
+message_budget: from_pilot   # chosen by the calibration rule in configs/pilot.yaml
+ledger_budget: 256
+decoding: {temperature: 0.7, top_p: 0.9}
+
+models:
+  qwen:
+    family: Qwen
+    id: Qwen/Qwen2.5-7B-Instruct
+    revision: a09a35458c702b33eeacc393d103063234e8bc28
+    precision: 4bit
+    batch_size: 24
+  mistral:
+    family: Mistral
+    id: mistralai/Mistral-7B-Instruct-v0.3
+    revision: c170c708c41dac9275d15a8fff4eca08d52bab71
+    precision: 4bit
+    batch_size: 24
+  phi:
+    family: Phi
+    id: microsoft/Phi-4-mini-instruct
+    revision: cfbefacb99257ffa30c83adab238a50856ac3083
+    precision: fp16
+    batch_size: 24
+  # Optional commercial model for E6.  Needs `pip install anthropic` and credentials in the environment.
+  claude:
+    family: Claude
+    provider: anthropic
+    id: claude-haiku-5-5
+    options: {thinking: {type: disabled}}
+
+compressor:
+  kind: llmlingua2
+  model_id: microsoft/llmlingua-2-bert-base-multilingual-cased-meetingbank
+  revision: 5f0c82792b7ea14c6484e015b6a072009496b7f2
+
+# LLM judge: a model family that is not under test.  Used for a validation sample and, only if
+# Cohen's kappa against the human labels reaches min_kappa, for the verdicts the rules leave open.
+judge:
+  model:
+    family: Granite
+    id: ibm-granite/granite-3.3-8b-instruct
+    revision: 51dd4bc2ade4059a6bd87649d68aa11e4fb2529b
+    precision: 4bit
+    batch_size: 16
+  sample_size: 200
+  min_kappa: 0.70
+
+experiments:
+  - name: E1                   # Tasks 1, 2, 4: which information is lost, and how does loss accumulate?
+    models: [qwen, phi, mistral]
+    tasks: {split: main, n: 80}
+    protocols: [free_form]
+    seeds: [0, 1, 2]
+    k_max: 6
+    final_ks: [1, 2, 3, 4, 5, 6]
+    controls: true
+  - name: E2                   # Task 3: protocols and ablation (free_form is taken from E1)
+    models: [qwen, phi]
+    tasks: {split: main, n: 40}
+    protocols: [compression, structured, structured_ledger, structured_confirm, structured_verify, structured_full]
+    seeds: [0, 1]
+    k_max: 6
+    final_ks: [1, 3, 6]
+  - name: E3                   # Task 4: topologies (linear is taken from E1 and E2)
+    models: [qwen, phi]
+    tasks: {split: main, n: 40}
+    topologies: [hub, hierarchical]
+    protocols: [free_form, structured]
+    seeds: [0, 1]
+    k_max: 6
+    final_ks: [2, 4, 6]
+  - name: E4                   # Task 2: message length as a control variable (short versions are in E1 and E2)
+    models: [qwen, phi]
+    tasks: {split: main, n: 40}
+    protocols: [free_form, structured]
+    spec_length: long
+    seeds: [0, 1]
+    k_max: 3
+    final_ks: [3]
+  - name: E5                   # Task 3: generality of the protocol on held-out scenarios
+    models: [qwen, phi, mistral]
+    tasks: {split: heldout, n: 24}
+    protocols: [free_form, compression, structured_full]
+    seeds: [0, 1]
+    k_max: 6
+    final_ks: [3, 6]
+  - name: E6                   # optional: commercial model on a subset of the held-out tasks
+    enabled: false
+    models: [claude]
+    tasks: {split: heldout, n: 16}
+    protocols: [free_form, compression, structured_full]
+    seeds: [0, 1]
+    k_max: 6
+    final_ks: [3, 6]
+  - name: E7                   # cross-check: the same chains orchestrated by AutoGen
+    framework: autogen
+    models: [qwen]
+    tasks: {split: main, n: 20}
+    protocols: [free_form, structured]
+    seeds: [0]
+    k_max: 3
+    final_ks: [3]
